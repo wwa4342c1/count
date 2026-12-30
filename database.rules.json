@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "rooms": {
+      "$host": {
+        "$room": {
+          ".write": "auth != null && auth.uid === $host && !newData.exists()",
+          "state": {
+            ".read": "auth != null",
+            ".write": "auth != null && auth.uid === $host && $room.matches(/^[a-f0-9]{32}$/)",
+            ".validate": "newData.hasChildren(['decks','cards'])",
+            "decks": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 8 && newData.val() % 1 === 0" },
+            "cards": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{0,416}$/)" },
+            "$other": { ".validate": false }
+          },
+          "viewers": {
+            ".read": "auth != null && auth.uid === $host",
+            "$viewer": {
+              ".write": "auth != null && auth.uid === $viewer && (!newData.exists() || root.child('rooms').child($host).child($room).child('state').exists())",
+              ".validate": "newData.val() === true"
+            }
+          }
+        }
+      }
+    }
+  }
+}
